@@ -387,6 +387,26 @@ describe("ByocStackDetail single sign-on", () => {
     expect(within(dialog).getByText(/openid, email, profile/)).toBeVisible();
   });
 
+  it("shows the full redirect URI once the ID is valid", async () => {
+    const callbackUrl =
+      "https://ory.example.com/kratos/self-service/methods/oidc/callback";
+    await renderStackPage(
+      { ...readyStack(), oidcCallbackUrl: callbackUrl },
+      { environment: "enabled" },
+    );
+    const user = userEvent.setup();
+    const dialog = await openAddForm(user);
+    expect(
+      within(dialog).queryByText(/public Kratos base URL/),
+    ).not.toBeInTheDocument();
+    expect(within(dialog).getByText(`${callbackUrl}/<id>`)).toBeVisible();
+    expect(within(dialog).queryByTestId("copyable")).not.toBeInTheDocument();
+
+    await fill(user, dialog, { ID: "partner" });
+    expect(within(dialog).getByText(`${callbackUrl}/partner`)).toBeVisible();
+    expect(within(dialog).getByTestId("copyable")).toBeVisible();
+  });
+
   it("lists providers without write controls for a read-only member", async () => {
     vi.mocked(useAuthUser).mockReturnValue({
       ...dummyValidUser,

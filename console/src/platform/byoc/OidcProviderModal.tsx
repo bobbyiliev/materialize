@@ -31,6 +31,7 @@ import { useForm } from "react-hook-form";
 
 import { ByocOidcProvider, ByocStack } from "~/api/cloudGlobalApi";
 import Alert from "~/components/Alert";
+import { CopyableBox } from "~/components/copyableComponents";
 import { Modal } from "~/components/Modal";
 import { useToast } from "~/hooks/useToast";
 import { MaterializeTheme } from "~/theme";
@@ -71,6 +72,32 @@ const Field = ({
   </FormControl>
 );
 
+/** The redirect URI to register at the IdP. It can be copied once the ID is valid. */
+const RedirectUri = ({
+  callbackUrl,
+  id,
+}: {
+  callbackUrl: string;
+  id: string;
+}) => {
+  const { colors } = useTheme<MaterializeTheme>();
+  return (
+    <VStack align="stretch" spacing={2}>
+      <Text textStyle="text-ui-med">Redirect URI</Text>
+      {isOidcProviderId(id) ? (
+        <CopyableBox contents={`${callbackUrl}/${id}`} variant="compact" wrap />
+      ) : (
+        <Text textStyle="monospace" overflowWrap="anywhere">
+          {`${callbackUrl}/<id>`}
+        </Text>
+      )}
+      <Text textStyle="text-small" color={colors.foreground.secondary}>
+        Register this redirect URI at your identity provider.
+      </Text>
+    </VStack>
+  );
+};
+
 const OidcProviderForm = ({
   stack,
   provider,
@@ -103,7 +130,8 @@ const OidcProviderForm = ({
     error,
   } = useSetByocStackOidcProviders(stack.name);
   const isEditing = !!provider;
-  const id = watch("id");
+  const id = trim(watch("id"));
+  const callbackUrl = stack.oidcCallbackUrl;
 
   // Callbacks passed to `mutate` don't run once this form unmounts, so a slow
   // save can't close a form opened after it.
@@ -136,15 +164,17 @@ const OidcProviderForm = ({
       <ModalCloseButton />
       <ModalBody>
         <VStack align="stretch" spacing={4} pb={2}>
-          <Text textStyle="text-small" color={colors.foreground.secondary}>
-            Ask your Materialize contact for the stack&apos;s public Kratos base
-            URL, including any path such as /kratos. To register the redirect
-            URI at your identity provider, append{" "}
-            <Text as="span" textStyle="monospace">
-              /self-service/methods/oidc/callback/{id || "<id>"}
+          {!callbackUrl && (
+            <Text textStyle="text-small" color={colors.foreground.secondary}>
+              Ask your Materialize contact for the stack&apos;s public Kratos
+              base URL, including any path such as /kratos. To register the
+              redirect URI at your identity provider, append{" "}
+              <Text as="span" textStyle="monospace">
+                /self-service/methods/oidc/callback/{id || "<id>"}
+              </Text>
+              .
             </Text>
-            .
-          </Text>
+          )}
           <Field
             label="ID"
             isRequired
@@ -173,6 +203,7 @@ const OidcProviderForm = ({
               autoComplete="off"
             />
           </Field>
+          {callbackUrl && <RedirectUri callbackUrl={callbackUrl} id={id} />}
           <Field
             label="Name"
             error={errors.label?.message}

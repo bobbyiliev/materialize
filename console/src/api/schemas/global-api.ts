@@ -1041,6 +1041,11 @@ export interface components {
                 externalId: string;
                 /** @description The OIDC IdPs users sign in to the Stack with. */
                 oidcProviders: components["schemas"]["OidcProviderResponse"][];
+                /**
+                 * @description An OIDC IdP's redirect URI is this followed by `/<provider id>`. Absent
+                 *     until the stack has been applied with public names for sign-in.
+                 */
+                oidcCallbackUrl?: string | null;
                 ingress?: components["schemas"]["IngressRequest"] | null;
             }[];
             /**
@@ -1186,6 +1191,11 @@ export interface components {
             externalId: string;
             /** @description The OIDC IdPs users sign in to the Stack with. */
             oidcProviders: components["schemas"]["OidcProviderResponse"][];
+            /**
+             * @description An OIDC IdP's redirect URI is this followed by `/<provider id>`. Absent
+             *     until the stack has been applied with public names for sign-in.
+             */
+            oidcCallbackUrl?: string | null;
             ingress?: components["schemas"]["IngressRequest"] | null;
         };
         Subscription: {
